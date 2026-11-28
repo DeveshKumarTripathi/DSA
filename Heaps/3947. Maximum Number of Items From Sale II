@@ -1,0 +1,51 @@
+
+import java.util.*;
+
+class Solution {
+    public int maximumSaleItems(int[][] items, int budget) {
+        int n = items.length;
+        int maxFactor = 0;
+
+        for (int[] item : items) {
+            maxFactor = Math.max(maxFactor, item[0]);
+        }
+        int[] freq = new int[maxFactor + 1];
+
+        for (int[] item : items) {
+            freq[item[0]]++;
+        }
+        int[] gain = new int[maxFactor + 1];
+
+        for (int f = 1; f <= maxFactor; f++) {
+            for (int multiple = f; multiple <= maxFactor; multiple += f) {
+                gain[f] += freq[multiple];
+            }
+            gain[f]--;
+        }
+        Arrays.sort(items, (a, b) -> Integer.compare(a[1], b[1]));
+        int minPrice = items[0][1];
+
+        long ans = 0;
+        long remainingBudget = budget;
+
+        for (int[] item : items) {
+            int factor = item[0];
+            int price = item[1];
+
+            if (price > 2L * minPrice) {
+                break;
+            }
+            if (gain[factor] == 0) {
+                continue;
+            }
+            long take = Math.min(
+                (long) gain[factor],
+                remainingBudget / price
+            );
+            ans += 2L * take;
+            remainingBudget -= take * price;
+        }
+        ans += remainingBudget / minPrice;
+        return (int) ans;
+    }
+}
