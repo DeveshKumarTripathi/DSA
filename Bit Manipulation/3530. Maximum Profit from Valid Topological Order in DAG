@@ -1,0 +1,56 @@
+import java.util.Arrays;
+
+class Solution {
+    public int maxProfit(int n, int[][] edges, int[] score) {
+        // Fast path: if there are no dependencies, sort and assign multipliers 1..n
+        if (edges.length == 0) {
+            Arrays.sort(score);
+            int total = 0;
+            for (int i = 0; i < n; i++) {
+                total += score[i] * (i + 1);
+            }
+            return total;
+        }
+
+        // prereq[v] has bit u set if there is a directed edge u -> v
+        int[] prereq = new int[n];
+        for (int[] e : edges) {
+            prereq[e[1]] |= (1 << e[0]);
+        }
+
+        int totalMasks = 1 << n;
+        int fullMask = totalMasks - 1;
+        
+        // dp[mask] = max profit achievable after processing nodes in `mask`
+        int[] dp = new int[totalMasks];
+        Arrays.fill(dp, -1);
+        dp[0] = 0;
+
+        for (int mask = 0; mask < totalMasks; mask++) {
+            int currProfit = dp[mask];
+            if (currProfit == -1) {
+                continue;
+            }
+
+            int nextPos = Integer.bitCount(mask) + 1;
+            int remaining = fullMask ^ mask;
+
+            // Iterate only over nodes not yet in `mask`
+            while (remaining != 0) {
+                int bit = Integer.numberOfTrailingZeros(remaining);
+                remaining &= remaining - 1;
+
+                // Node `bit` can be processed only if all its prerequisites are in `mask`
+                if ((prereq[bit] & mask) == prereq[bit]) {
+                    int nextMask = mask | (1 << bit);
+                    int nextProfit = currProfit + score[bit] * nextPos;
+                    if (nextProfit > dp[nextMask]) {
+                        dp[nextMask] = nextProfit;
+                    }
+                }
+            }
+        }
+
+        return dp[fullMask];
+    }
+}
