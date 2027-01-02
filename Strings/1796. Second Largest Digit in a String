@@ -1,0 +1,18 @@
+class Solution {
+    public int secondHighest(String s) {
+        int n = s.length();
+        if(n == 1)return -1;
+        char[] arr = s.toCharArray();
+        Arrays.sort(arr);
+        int largest = -1; 
+
+        for(int i = n-1; i >= 0; i--){
+            if(Character.isDigit(arr[i])){
+                int ch = arr[i] - '0';
+                if(largest == -1) largest = ch;
+                else if(ch < largest)return ch;
+            }
+        }
+        return -1; 
+    }
+}
